@@ -1,0 +1,1918 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>بوابة الأمن السيبراني 3D - جامعة الصفوة | قسم هندسة تقنيات الأمن السيبراني</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Fira+Code:wght@500;700&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <style>
+    :root {
+      --primary: #8c152b;
+      --primary-dark: #450713;
+      --gold: #d4a342;
+      --gold-light: #fde68a;
+      --cyber-cyan: #00f5d4;
+      --cyber-blue: #0ea5e9;
+      --cyber-dark: #050811;
+      --glass-card: rgba(255, 255, 255, 0.94);
+      --glass-border: rgba(0, 245, 212, 0.35);
+      --text: #111827;
+      --muted: #4b5563;
+      --border: #dbeafe;
+      --theory-bg: #e0f2fe;
+      --theory-text: #0369a1;
+      --lab-bg: #fce7f3;
+      --lab-text: #be185d;
+      --off-bg: #f1f5f9;
+      --off-text: #475569;
+    }
+
+    * { box-sizing: border-box; font-family: 'Cairo', sans-serif; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #0b132b 0%, #050811 100%);
+      color: var(--text);
+      overflow-x: hidden;
+    }
+
+    #bg-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    /* Subtle scanline overlay for cyber-security aesthetic */
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(0, 245, 212, 0.02) 0px,
+        rgba(0, 245, 212, 0.02) 1px,
+        transparent 1px,
+        transparent 3px
+      );
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .hidden { display: none !important; }
+    .mono { font-family: 'Fira Code', monospace; }
+
+    header {
+      background: linear-gradient(135deg, rgba(140, 21, 43, 0.92), rgba(11, 19, 43, 0.95));
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      color: #fff;
+      padding: 14px 22px;
+      border-bottom: 2px solid var(--cyber-cyan);
+      box-shadow: 0 8px 32px rgba(0, 245, 212, 0.16), 0 12px 30px rgba(0, 0, 0, 0.5);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .brand-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .cyber-shield-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: rgba(0, 245, 212, 0.12);
+      border: 1px solid var(--cyber-cyan);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 16px rgba(0, 245, 212, 0.35);
+      flex-shrink: 0;
+    }
+
+    .uni-brand h1 {
+      margin: 0;
+      font-size: 1.2rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .cyber-tag {
+      font-family: 'Fira Code', monospace;
+      font-size: 0.72rem;
+      background: rgba(0, 245, 212, 0.16);
+      color: var(--cyber-cyan);
+      border: 1px solid rgba(0, 245, 212, 0.45);
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+
+    .uni-brand p {
+      margin: 3px 0 0;
+      font-size: 0.83rem;
+      color: var(--gold-light);
+    }
+
+    .user-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.88rem;
+      flex-wrap: wrap;
+    }
+
+    .role-pill {
+      background: rgba(0, 245, 212, 0.14);
+      border: 1px solid var(--cyber-cyan);
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--cyber-cyan);
+    }
+
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 9px 16px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-decoration: none;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(0, 245, 212, 0.22);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), #5a0b1b);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+
+    .btn-cyber {
+      background: linear-gradient(135deg, #0284c7, #0f766e);
+      color: #fff;
+      border: 1px solid rgba(0, 245, 212, 0.4);
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #e5b853, var(--gold));
+      color: #1f1402;
+    }
+
+    .btn-drive {
+      background: linear-gradient(135deg, #0f766e, #0d9488);
+      color: #ffffff;
+    }
+
+    .btn-outline {
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid #cbd5e1;
+      color: var(--text);
+    }
+
+    .btn-danger {
+      background: #dc2626;
+      color: #fff;
+    }
+
+    .btn-sm {
+      padding: 6px 11px;
+      font-size: 0.8rem;
+      border-radius: 10px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 11px;
+      font-size: 0.93rem;
+      background: rgba(255, 255, 255, 0.98);
+      margin-top: 4px;
+      color: var(--text);
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: #0284c7;
+      box-shadow: 0 0 0 3px rgba(0, 245, 212, 0.22);
+    }
+
+    label {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #1e293b;
+      display: block;
+      margin-top: 10px;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 22px auto;
+      padding: 0 16px 65px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .card {
+      background: var(--glass-card);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-radius: 20px;
+      padding: 22px;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.38), 0 0 0 1px rgba(0, 245, 212, 0.25);
+      border: 1px solid var(--glass-border);
+      margin-bottom: 18px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 38px;
+      height: 38px;
+      border-top: 3px solid var(--cyber-cyan);
+      border-right: 3px solid var(--cyber-cyan);
+      border-top-right-radius: 20px;
+      pointer-events: none;
+    }
+
+    .cyber-ticker {
+      background: rgba(5, 8, 17, 0.85);
+      border: 1px solid rgba(0, 245, 212, 0.35);
+      color: #e2e8f0;
+      border-radius: 14px;
+      padding: 10px 16px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.83rem;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    .status-dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #10b981;
+      box-shadow: 0 0 10px #10b981;
+      margin-left: 6px;
+      animation: pulse 1.8s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+
+    .login-wrap {
+      max-width: 450px;
+      margin: 38px auto;
+    }
+
+    .login-header {
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    .badge-3d {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: linear-gradient(135deg, #0b132b, #1e293b);
+      color: var(--cyber-cyan);
+      border: 1px solid rgba(0, 245, 212, 0.45);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      box-shadow: 0 6px 18px rgba(0, 245, 212, 0.2);
+    }
+
+    .cyber-quote-box {
+      margin-top: 14px;
+      background: #0b132b;
+      color: #cbd5e1;
+      border-right: 3px solid var(--cyber-cyan);
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      text-align: right;
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .tab-btn {
+      background: rgba(15, 23, 42, 0.85);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(0, 245, 212, 0.3);
+      padding: 10px 16px;
+      border-radius: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      color: #f8fafc;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+      transition: 0.2s;
+    }
+
+    .tab-btn:hover {
+      transform: translateY(-2px);
+      border-color: var(--cyber-cyan);
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--primary), #0b132b);
+      color: var(--cyber-cyan);
+      border-color: var(--cyber-cyan);
+      box-shadow: 0 0 18px rgba(0, 245, 212, 0.35);
+    }
+
+    .schedule-banner {
+      background: linear-gradient(135deg, var(--primary), #0b132b);
+      color: #fff;
+      padding: 18px;
+      border-radius: 16px;
+      text-align: center;
+      border-bottom: 3px solid var(--cyber-cyan);
+      margin-bottom: 16px;
+      box-shadow: 0 10px 26px rgba(11, 19, 43, 0.38);
+    }
+
+    .schedule-banner h2 { margin: 0; font-size: 1.25rem; font-weight: 800; }
+    .schedule-banner p { margin: 4px 0 0; color: var(--gold-light); font-weight: 700; }
+
+    .table-responsive { overflow-x: auto; }
+
+    table.schedule-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 6px;
+      min-width: 680px;
+    }
+
+    table.schedule-table th {
+      background: linear-gradient(135deg, #0b132b, var(--primary));
+      color: #fff;
+      padding: 12px;
+      border-radius: 11px;
+      font-size: 0.9rem;
+      border-bottom: 2px solid var(--cyber-cyan);
+    }
+
+    table.schedule-table td.day-col {
+      background: linear-gradient(135deg, var(--primary), #0b132b);
+      color: #fff;
+      font-weight: 800;
+      text-align: center;
+      border-radius: 11px;
+      padding: 12px;
+      width: 115px;
+    }
+
+    .slot {
+      border-radius: 11px;
+      padding: 11px;
+      text-align: center;
+      font-weight: 700;
+      transition: transform 0.2s;
+    }
+
+    .slot:hover { transform: scale(1.02); }
+    .slot small { display: block; font-weight: 600; margin-top: 3px; opacity: 0.92; }
+    .slot-theory { background: var(--theory-bg); color: var(--theory-text); border: 1px solid #bae6fd; }
+    .slot-lab { background: var(--lab-bg); color: var(--lab-text); border: 1px solid #fbcfe8; }
+    .slot-off { background: var(--off-bg); color: var(--off-text); border: 1px solid #e2e8f0; }
+
+    .schedule-note {
+      margin-top: 14px;
+      background: #f0f9ff;
+      border: 1px solid #bae6fd;
+      padding: 12px 16px;
+      border-radius: 13px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+
+    .legend { display: flex; gap: 10px; flex-wrap: wrap; }
+    .legend span { padding: 3px 10px; border-radius: 8px; font-size: 0.8rem; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(275px, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+
+    .lecture-item {
+      border: 1px solid #cbd5e1;
+      border-top: 3px solid #0284c7;
+      border-radius: 16px;
+      padding: 15px;
+      background: rgba(255, 255, 255, 0.98);
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .lecture-item:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 14px 28px rgba(2, 132, 199, 0.18);
+    }
+
+    .preview-img {
+      width: 100%;
+      max-height: 190px;
+      object-fit: cover;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      margin-top: 8px;
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: #e0f2fe;
+      color: #0369a1;
+      margin-left: 4px;
+    }
+
+    .device-badge {
+      display: inline-block;
+      padding: 4px 9px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: #0b132b;
+      color: #00f5d4;
+      border: 1px solid rgba(0, 245, 212, 0.35);
+    }
+
+    .tool-card {
+      background: #0b132b;
+      color: #f8fafc;
+      border: 1px solid rgba(0, 245, 212, 0.35);
+      border-radius: 16px;
+      padding: 16px;
+    }
+
+    .tool-card h4 {
+      margin: 0 0 8px;
+      color: var(--cyber-cyan);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tool-output {
+      background: #050811;
+      border: 1px solid #1e293b;
+      color: #38bdf8;
+      padding: 10px;
+      border-radius: 10px;
+      font-family: 'Fira Code', monospace;
+      font-size: 0.82rem;
+      word-break: break-all;
+      margin-top: 10px;
+      min-height: 42px;
+    }
+
+    .perm-box {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-top: 12px;
+    }
+
+    .perm-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-top: 8px;
+    }
+
+    .perm-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      margin: 0;
+      cursor: pointer;
+      font-size: 0.88rem;
+    }
+
+    .perm-check input[type="checkbox"] {
+      width: auto;
+      margin: 0;
+      cursor: pointer;
+    }
+
+    /* Admin Member Profile Inspector Box */
+    .inspector-box {
+      background: #0b132b;
+      color: #f8fafc;
+      border: 1px solid rgba(0, 245, 212, 0.45);
+      border-radius: 16px;
+      padding: 18px;
+      margin-top: 16px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.3);
+    }
+
+    .inspector-box label {
+      color: #cbd5e1;
+    }
+
+    .inspector-box input, .inspector-box select {
+      background: #0f172a;
+      color: #f8fafc;
+      border-color: #334155;
+    }
+
+    .alert {
+      padding: 10px 14px;
+      border-radius: 11px;
+      margin-top: 10px;
+      font-weight: 700;
+      font-size: 0.88rem;
+    }
+
+    .alert-ok { background: #dcfce7; color: #166534; }
+    .alert-err { background: #fee2e2; color: #991b1b; }
+    .alert-info { background: #e0f2fe; color: #075985; }
+  </style>
+</head>
+<body>
+
+<canvas id="bg-canvas"></canvas>
+
+<header>
+  <div class="brand-box">
+    <div class="cyber-shield-icon" title="Cyber Security Shield">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#00f5d4" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+        <path d="M9 12l2 2 4-4"/>
+      </svg>
+    </div>
+    <div class="uni-brand">
+      <h1>
+        جامعة الصفوة | Al Safwa University
+        <span class="cyber-tag">CYBER-SEC 3D</span>
+      </h1>
+      <p>الكلية التقنية الهندسية — قسم هندسة تقنيات الأمن السيبراني</p>
+    </div>
+  </div>
+  <div id="headerUserBar" class="user-bar hidden">
+    <span id="welcomeUser"></span>
+    <span id="roleBadge" class="role-pill"></span>
+    <button class="btn btn-gold btn-sm" onclick="logout()">تسجيل خروج</button>
+  </div>
+</header>
+
+<div class="container">
+  <div class="cyber-ticker">
+    <div>
+      <span class="status-dot"></span>
+      <strong>حالة الحماية:</strong> اتصال مشفّر وآمن | بوابة قسم هندسة تقنيات الأمن السيبراني
+    </div>
+    <div class="mono" style="color:#00f5d4; font-size:0.78rem;" id="liveClock">SYS::ONLINE</div>
+  </div>
+
+  <!-- LOGIN VIEW -->
+  <div id="loginSection" class="login-wrap">
+    <div class="card">
+      <div class="login-header">
+        <span class="badge-3d">🛡️ بوابة الأمن السيبراني التفاعلية 3D</span>
+        <h2 style="margin:12px 0 4px;">تسجيل الدخول الآمن</h2>
+        <p style="margin:0; color:var(--muted); font-size:0.88rem;">أدخل اسم المستخدم وكلمة المرور المخصصة لك</p>
+      </div>
+      <div style="background:#050811; border:1px solid rgba(0,245,212,0.4); border-radius:14px; padding:10px 12px; margin-bottom:12px; color:#e2e8f0; font-size:0.8rem;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+          <strong style="color:#00f5d4;">🌐 معاينة النظام 3D المباشرة</strong>
+          <span class="mono" style="color:#fde68a; font-size:0.72rem;">ACTIVE</span>
+        </div>
+        <div>• مراقبة نوع الجهاز عند الدخول + فتح ملفات الطلاب والمشرفين</div>
+        <div>• مختبر الأمن السيبراني التفاعلي + جدول المرحلة الأولى مسائي</div>
+      </div>
+      <label>اسم المستخدم (Username)</label>
+      <input type="text" id="loginUser" placeholder="أدخل اسم المستخدم" autocomplete="username" />
+      <label>كلمة المرور (Password)</label>
+      <input type="password" id="loginPass" placeholder="••••••••" autocomplete="current-password" />
+      <button class="btn btn-primary" style="width:100%; margin-top:16px;" onclick="handleLogin()">🔐 دخول إلى المنصة</button>
+      <div id="loginMsg"></div>
+
+      <div class="cyber-quote-box">
+        💡 <strong>نصيحة سيبرانية:</strong> لا تشارك كلمة مرورك الجامعية مع أي شخص، واستخدم كلمات مرور قوية تجمع بين الحروف والأرقام والرموز.
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN APP VIEW -->
+  <div id="appSection" class="hidden">
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="scheduleTab" onclick="switchTab('scheduleTab', this)">📅 الجدول الدراسي</button>
+      <button class="tab-btn" data-tab="lecturesTab" onclick="switchTab('lecturesTab', this)">📚 المحاضرات و Drive</button>
+      <button class="tab-btn" data-tab="cyberLabTab" onclick="switchTab('cyberLabTab', this)">🛡️ مختبر الأمن السيبراني</button>
+      <button class="tab-btn" data-tab="profileTab" onclick="switchTab('profileTab', this)">👤 الملف الشخصي</button>
+      <button id="studentsTabBtn" class="tab-btn hidden" data-tab="studentsTab" onclick="switchTab('studentsTab', this)">🎓 الطلاب واللاب</button>
+      <button id="adminTabBtn" class="tab-btn hidden" data-tab="adminTab" onclick="switchTab('adminTab', this)">⚙️ إدارة الصلاحيات والحسابات</button>
+    </div>
+
+    <!-- TAB 1: SCHEDULE -->
+    <div id="scheduleTab" class="card">
+      <div class="schedule-banner">
+        <h2>الجدول الدراسي الأسبوعي</h2>
+        <p>المرحلة الأولى — الدراسة المسائية | قسم هندسة تقنيات الأمن السيبراني</p>
+      </div>
+
+      <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px; justify-content:space-between; align-items:center;">
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-primary btn-sm" onclick="copyScheduleText()">📋 نسخ الجدول كتابةً</button>
+          <button class="btn btn-outline btn-sm" onclick="window.print()">🖨️ طباعة / حفظ PDF</button>
+          <button id="toggleScheduleEditBtn" class="btn btn-gold btn-sm hidden" onclick="toggleScheduleEditor()">✏️ تعديل الجدول</button>
+        </div>
+        <span id="copyStatus" style="font-size:0.85rem; color:#166534; font-weight:700;"></span>
+      </div>
+
+      <div id="scheduleEditorBox" class="card hidden" style="background:#f8fafc; border:1px solid #cbd5e1; margin-bottom:16px;">
+        <h4 style="margin:0 0 10px;">تحديث خلية في الجدول الدراسي (للمدير والمشرف المصرح له)</h4>
+        <div class="grid-3">
+          <div>
+            <label>اليوم</label>
+            <select id="editSchedDay"></select>
+          </div>
+          <div>
+            <label>الفترة الزمنية</label>
+            <select id="editSchedSlot">
+              <option value="0">13:30 - 15:00</option>
+              <option value="1">15:30 - 16:30</option>
+              <option value="2">17:30 - 19:30</option>
+            </select>
+          </div>
+          <div>
+            <label>نوع المحاضرة</label>
+            <select id="editSchedType">
+              <option value="theory">نظري</option>
+              <option value="lab">عملي</option>
+              <option value="off">فراغ / OFF</option>
+            </select>
+          </div>
+        </div>
+        <label>اسم المادة أو النص المعروض</label>
+        <input type="text" id="editSchedSubject" placeholder="مثال: أساسيات البرمجة أو OFF" />
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
+          <button class="btn btn-primary btn-sm" onclick="saveScheduleCell()">💾 حفظ التعديل في الجدول</button>
+          <button class="btn btn-outline btn-sm" onclick="resetScheduleDefault()">↩️ استعادة الجدول الافتراضي</button>
+        </div>
+        <div id="schedEditMsg"></div>
+      </div>
+
+      <div class="table-responsive">
+        <table class="schedule-table" id="scheduleTable">
+          <thead>
+            <tr>
+              <th>اليوم</th>
+              <th>13:30 - 15:00</th>
+              <th>15:30 - 16:30</th>
+              <th>17:30 - 19:30</th>
+            </tr>
+          </thead>
+          <tbody id="scheduleBody"></tbody>
+        </table>
+      </div>
+
+      <div class="schedule-note">
+        <div>ℹ️ ملاحظة: جميع قاعات النظري في البناية القديمة – الطابق الثالث.</div>
+        <div class="legend">
+          <span class="slot-theory">نظري</span>
+          <span class="slot-lab">عملي</span>
+          <span class="slot-off">فراغ / OFF</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: LECTURES & GOOGLE DRIVE -->
+    <div id="lecturesTab" class="hidden">
+      <div id="uploadBox" class="card hidden">
+        <h3 style="margin-top:0;">⬆️ رفع محاضرة أو صورة أو رابط Google Drive</h3>
+        <div class="grid-2">
+          <div>
+            <label>عنوان المحاضرة / الملف</label>
+            <input type="text" id="lecTitle" placeholder="مثال: محاضرة 1 - أسس الكهرباء" />
+          </div>
+          <div>
+            <label>المادة الدراسية</label>
+            <select id="lecSubject">
+              <option>أسس الهندسة الكهربائية</option>
+              <option>أساسيات البرمجة</option>
+              <option>الديمقراطية وحقوق الإنسان</option>
+              <option>الرسم الهندسي</option>
+              <option>مقدمة في نظم المعلومات</option>
+              <option>الرياضيات 1</option>
+            </select>
+          </div>
+          <div>
+            <label>المرحلة</label>
+            <select id="lecStage">
+              <option>المرحلة الأولى</option>
+              <option>المرحلة الثانية</option>
+              <option>المرحلة الثالثة</option>
+              <option>المرحلة الرابعة</option>
+            </select>
+          </div>
+          <div>
+            <label>نوع الدراسة</label>
+            <select id="lecShift">
+              <option>مسائي</option>
+              <option>صباحي</option>
+            </select>
+          </div>
+        </div>
+
+        <label>رابط Google Drive للمحاضرة أو المجلد (يفتح مباشرة للطلاب)</label>
+        <input type="url" id="lecDriveUrl" placeholder="https://drive.google.com/..." dir="ltr" />
+
+        <div class="grid-2" style="margin-top:8px;">
+          <div>
+            <label>رفع ملف (PDF, Excel, Word, صورة)</label>
+            <input type="file" id="lecFile" accept=".pdf,.doc,.docx,.xls,.xlsx,image/*" />
+          </div>
+          <div>
+            <label>التقاط صورة مباشرة بالكاميرا (للمشرفين والمصرح لهم)</label>
+            <input type="file" id="lecCamera" accept="image/*" capture="environment" />
+          </div>
+        </div>
+
+        <button class="btn btn-primary" style="margin-top:14px;" onclick="uploadLecture()">🚀 نشر المحاضرة</button>
+        <div id="uploadMsg"></div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:14px;">
+          <h3 style="margin:0;">📂 أرشيف المحاضرات والملفات السحابية</h3>
+          <input type="text" id="searchLec" style="max-width:270px; margin:0;" placeholder="ابحث باسم المادة أو المحاضرة..." oninput="renderLectures()" />
+        </div>
+        <div id="lecturesList" class="grid-2"></div>
+      </div>
+    </div>
+
+    <!-- TAB 3: CYBER SECURITY INTERACTIVE LAB -->
+    <div id="cyberLabTab" class="card hidden">
+      <h3 style="margin-top:0;">🛡️ مختبر أدوات الأمن السيبراني التفاعلي (طلاب القسم)</h3>
+      <p style="color:var(--muted); font-size:0.88rem; margin-top:0;">
+        أدوات تعليمية تفاعلية مدمجة لطلاب قسم هندسة تقنيات الأمن السيبراني لتجربة التشفير، فحص قوة كلمات المرور، وتحويل الأنظمة العددية.
+      </p>
+
+      <div class="grid-2">
+        <div class="tool-card">
+          <h4>🔑 فاحص قوة كلمة المرور (Password Entropy)</h4>
+          <p style="font-size:0.82rem; color:#cbd5e1; margin:0 0 8px;">اكتب أي كلمة مرور تجريبية لفحص مدى صمودها أمام التخمين:</p>
+          <input type="text" id="cyberPassInput" placeholder="اكتب كلمة مرور تجريبية..." oninput="analyzeCyberPassword()" style="background:#0f172a; color:#fff; border-color:#334155;" />
+          <div class="tool-output" id="cyberPassResult">بانتظار الإدخال...</div>
+        </div>
+
+        <div class="tool-card">
+          <h4>🧬 مولد البصمة الرقمية (SHA-256 Hash)</h4>
+          <p style="font-size:0.82rem; color:#cbd5e1; margin:0 0 8px;">حوّل أي نص أو رسالة إلى بصمة تشفير SHA-256 غير قابلة للعكس:</p>
+          <input type="text" id="cyberHashInput" placeholder="أدخل نصاً لتوليد Hash..." oninput="generateSha256()" style="background:#0f172a; color:#fff; border-color:#334155;" />
+          <div class="tool-output" id="cyberHashResult">SHA-256 Output...</div>
+        </div>
+
+        <div class="tool-card">
+          <h4>💻 محول النصوص إلى النظام الثنائي (Binary 0/1)</h4>
+          <p style="font-size:0.82rem; color:#cbd5e1; margin:0 0 8px;">حوّل الأحرف الإنجليزية أو الأرقام إلى لغة الآلة (8-bit Binary):</p>
+          <input type="text" id="cyberBinInput" placeholder="Example: Cyber2026" oninput="convertToBinary()" style="background:#0f172a; color:#fff; border-color:#334155;" />
+          <div class="tool-output" id="cyberBinResult">01000011 01111001 01100010 01100101 01110010</div>
+        </div>
+
+        <div class="tool-card">
+          <h4>📦 ترميز وفك ترميز Base64</h4>
+          <p style="font-size:0.82rem; color:#cbd5e1; margin:0 0 8px;">يُستخدم في نقل البيانات والشهادات الرقمية في الشبكات:</p>
+          <input type="text" id="cyberB64Input" placeholder="أدخل نصاً للترميز..." style="background:#0f172a; color:#fff; border-color:#334155;" />
+          <div style="display:flex; gap:8px; margin-top:8px;">
+            <button class="btn btn-cyber btn-sm" onclick="encodeB64()">ترميز Encode</button>
+            <button class="btn btn-gold btn-sm" onclick="decodeB64()">فك الترميز Decode</button>
+          </div>
+          <div class="tool-output" id="cyberB64Result">Base64 Output...</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 4: PROFILE -->
+    <div id="profileTab" class="card hidden">
+      <h3 style="margin-top:0;">👤 تعديل الملف الشخصي</h3>
+      <div class="grid-2">
+        <div>
+          <label>الاسم الكامل</label>
+          <input type="text" id="profName" />
+        </div>
+        <div>
+          <label>رقم الهاتف</label>
+          <input type="text" id="profPhone" placeholder="077xxxxxxxx" />
+        </div>
+        <div>
+          <label>البريد الإلكتروني</label>
+          <input type="email" id="profEmail" placeholder="student@alsafwa.edu.iq" />
+        </div>
+        <div>
+          <label>الجامعة</label>
+          <input type="text" id="profUni" />
+        </div>
+        <div>
+          <label>القسم</label>
+          <input type="text" id="profDept" />
+        </div>
+        <div>
+          <label>المرحلة الدراسية</label>
+          <select id="profStage">
+            <option>المرحلة الأولى</option>
+            <option>المرحلة الثانية</option>
+            <option>المرحلة الثالثة</option>
+            <option>المرحلة الرابعة</option>
+          </select>
+        </div>
+        <div>
+          <label>الدراسة</label>
+          <select id="profShift">
+            <option>مسائي</option>
+            <option>صباحي</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn btn-primary" style="margin-top:16px;" onclick="saveProfile()">💾 حفظ التعديلات</button>
+      <div id="profMsg"></div>
+    </div>
+
+    <!-- TAB 5: STUDENTS / LAB VIEW -->
+    <div id="studentsTab" class="card hidden">
+      <h3 style="margin-top:0;">🎓 قائمة الطلاب واللاب (اطلاع آمن بدون بيانات الدخول)</h3>
+      <p style="color:var(--muted); font-size:0.88rem; margin-top:0;">
+        يتم عرض بيانات الطلاب والمرحلة والدراسة فقط؛ أسماء المستخدمين وكلمات المرور محجوبة تماماً لحماية الخصوصية.
+      </p>
+      <div class="table-responsive">
+        <table class="schedule-table" style="min-width:560px;">
+          <thead>
+            <tr>
+              <th>الاسم الكامل</th>
+              <th>النوع / الصفة</th>
+              <th>المرحلة</th>
+              <th>الدراسة</th>
+              <th>رقم الهاتف</th>
+            </tr>
+          </thead>
+          <tbody id="studentsLabBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TAB 6: ADMIN PANEL -->
+    <div id="adminTab" class="card hidden">
+      <h3 style="margin-top:0;">⚙️ لوحة المدير — إنشاء حساب، مراقبة الأجهزة، والملفات الشخصية</h3>
+      <p style="color:var(--muted); font-size:0.88rem; margin-top:0;">
+        بصفتك مدير النظام يمكنك إنشاء الحسابات بباسوورد يدوي، معرفة نوع الجهاز والنظام الذي سجل به كل طالب أو مشرف، والدخول إلى الملف الشخصي لأي طالب أو مشرف وتعديله.
+      </p>
+
+      <div class="grid-2">
+        <div>
+          <label>اسم المستخدم (Username)</label>
+          <input type="text" id="newUserName" placeholder="مثال: ali_lab" />
+        </div>
+        <div>
+          <label>كلمة المرور اليدوية (Password)</label>
+          <input type="text" id="newUserPass" placeholder="اكتب الباسوورد الذي تريده" />
+        </div>
+        <div>
+          <label>الاسم الكامل</label>
+          <input type="text" id="newFullName" placeholder="اسم الطالب أو المشرف" />
+        </div>
+        <div>
+          <label>نوع الحساب</label>
+          <select id="newUserRole" onchange="syncRolePermissionDefaults()">
+            <option value="student">طالب</option>
+            <option value="supervisor">مشرف</option>
+          </select>
+        </div>
+        <div>
+          <label>المرحلة</label>
+          <select id="newUserStage">
+            <option>المرحلة الأولى</option>
+            <option>المرحلة الثانية</option>
+            <option>المرحلة الثالثة</option>
+            <option>المرحلة الرابعة</option>
+          </select>
+        </div>
+        <div>
+          <label>الدراسة</label>
+          <select id="newUserShift">
+            <option>مسائي</option>
+            <option>صباحي</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="perm-box">
+        <strong style="font-size:0.9rem;">تحديد صلاحيات الحساب:</strong>
+        <div class="perm-grid">
+          <label class="perm-check">
+            <input type="checkbox" id="permUpload" />
+            رفع ملفات وصور وكاميرا
+          </label>
+          <label class="perm-check">
+            <input type="checkbox" id="permEditSchedule" />
+            تعديل الجدول الدراسي
+          </label>
+          <label class="perm-check">
+            <input type="checkbox" id="permViewStudents" />
+            الاطلاع على الطلاب واللاب (بدون يوزر وباسوورد)
+          </label>
+        </div>
+      </div>
+
+      <button class="btn btn-primary" style="margin-top:14px;" onclick="createAccountManual()">➕ إنشاء الحساب بالباسوورد المحدد</button>
+      <div id="adminCreateMsg"></div>
+
+      <!-- ADMIN MEMBER PERSONAL FILE INSPECTOR -->
+      <div id="memberInspectorBox" class="inspector-box hidden">
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
+          <h4 style="margin:0; color:var(--cyber-cyan);">📂 الملف الشخصي الكامل للعضو: <span id="inspTargetTitle"></span></h4>
+          <button class="btn btn-outline btn-sm" onclick="closeMemberInspector()">✖ إغلاق الملف</button>
+        </div>
+        <div style="margin-bottom:10px; font-size:0.84rem; color:#fde68a;">
+          📱 آخر جهاز سجل منه الدخول: <span id="inspDeviceInfo" class="mono"></span> | 🕒 آخر دخول: <span id="inspLastLogin" class="mono"></span>
+        </div>
+        <div class="grid-2">
+          <div>
+            <label>الاسم الكامل</label>
+            <input type="text" id="inspName" />
+          </div>
+          <div>
+            <label>رقم الهاتف</label>
+            <input type="text" id="inspPhone" />
+          </div>
+          <div>
+            <label>البريد الإلكتروني</label>
+            <input type="email" id="inspEmail" />
+          </div>
+          <div>
+            <label>كلمة المرور</label>
+            <input type="text" id="inspPassword" />
+          </div>
+          <div>
+            <label>المرحلة الدراسية</label>
+            <select id="inspStage">
+              <option>المرحلة الأولى</option>
+              <option>المرحلة الثانية</option>
+              <option>المرحلة الثالثة</option>
+              <option>المرحلة الرابعة</option>
+            </select>
+          </div>
+          <div>
+            <label>الدراسة</label>
+            <select id="inspShift">
+              <option>مسائي</option>
+              <option>صباحي</option>
+            </select>
+          </div>
+        </div>
+        <label>ملاحظات إدارية خاصة بالعضو (تظهر للمدير فقط)</label>
+        <input type="text" id="inspAdminNotes" placeholder="اكتب ملاحظات المتابعة أو التنبيهات الخاصة بهذا الحساب..." />
+        <button class="btn btn-cyber" style="margin-top:14px;" onclick="saveInspectedMemberProfile()">💾 حفظ تعديلات الملف الشخصي للعضو</button>
+        <div id="inspMsg"></div>
+      </div>
+
+      <hr style="margin:22px 0; border:none; border-top:1px solid #cbd5e1;" />
+      <h4>إدارة الحسابات، الأجهزة المسجلة، والملفات الشخصية</h4>
+      <div class="table-responsive">
+        <table class="schedule-table" style="min-width:960px;">
+          <thead>
+            <tr>
+              <th>اليوزر</th>
+              <th>الباسوورد</th>
+              <th>الاسم</th>
+              <th>النوع</th>
+              <th>الجهاز المسجل</th>
+              <th>رفع ملفات</th>
+              <th>تعديل جدول</th>
+              <th>رؤية اللاب</th>
+              <th>الملف الشخصي</th>
+              <th>حذف</th>
+            </tr>
+          </thead>
+          <tbody id="adminUsersBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const STORAGE_KEY = 'alsafwa_cyber_3d_portal_v5';
+  let inspectedUsername = null;
+
+  // Update live system clock in the header bar
+  setInterval(() => {
+    const el = document.getElementById('liveClock');
+    if (el) {
+      const now = new Date();
+      el.textContent = 'SYS::SECURE | ' + now.toLocaleTimeString('en-GB');
+    }
+  }, 1000);
+
+  // Detect device category, OS, and model hint from User-Agent
+  function detectDeviceInfo() {
+    const ua = navigator.userAgent || '';
+    let os = 'نظام غير معروف';
+    if (/android/i.test(ua)) os = 'Android';
+    else if (/iphone|ipad|ipod/i.test(ua)) os = 'iOS (iPhone/iPad)';
+    else if (/windows nt/i.test(ua)) os = 'Windows PC';
+    else if (/macintosh|mac os x/i.test(ua)) os = 'macOS';
+    else if (/linux/i.test(ua)) os = 'Linux';
+
+    let formFactor = 'جهاز مكتبي';
+    if (/ipad|tablet/i.test(ua)) formFactor = 'جهاز لوحي (Tablet)';
+    else if (/mobile|android|iphone/i.test(ua)) formFactor = 'هاتف ذكي (Mobile)';
+
+    let modelHint = '';
+    const androidMatch = ua.match(/;\s*([^;)]+)\s+Build\//i);
+    if (androidMatch && androidMatch[1]) {
+      modelHint = ' — ' + androidMatch[1].trim();
+    } else if (/iphone/i.test(ua)) {
+      modelHint = ' — iPhone';
+    } else if (/ipad/i.test(ua)) {
+      modelHint = ' — iPad';
+    }
+
+    return `${formFactor} (${os}${modelHint})`;
+  }
+
+  // Weekly schedule for First Stage - Evening Study
+  const defaultSchedule = [
+    {
+      day: 'السبت',
+      slots: [
+        { subject: 'أسس الهندسة الكهربائية', meta: 'نظري', type: 'theory' },
+        { subject: 'أساسيات البرمجة', meta: 'نظري', type: 'theory' },
+        { subject: 'فراغ', meta: '', type: 'off' }
+      ]
+    },
+    {
+      day: 'الأحد',
+      slots: [
+        { subject: 'OFF', meta: '', type: 'off' },
+        { subject: 'OFF', meta: '', type: 'off' },
+        { subject: 'OFF', meta: '', type: 'off' }
+      ]
+    },
+    {
+      day: 'الاثنين',
+      slots: [
+        { subject: 'الديمقراطية وحقوق الإنسان', meta: 'نظري', type: 'theory' },
+        { subject: 'أسس الهندسة الكهربائية', meta: 'عملي', type: 'lab' },
+        { subject: 'فراغ', meta: '', type: 'off' }
+      ]
+    },
+    {
+      day: 'الثلاثاء',
+      slots: [
+        { subject: 'الرسم الهندسي', meta: 'عملي', type: 'lab' },
+        { subject: 'مقدمة في نظم المعلومات', meta: 'نظري', type: 'theory' },
+        { subject: 'نظم المعلومات', meta: 'عملي', type: 'lab' }
+      ]
+    },
+    {
+      day: 'الأربعاء',
+      slots: [
+        { subject: 'أساسيات البرمجة', meta: 'عملي', type: 'lab' },
+        { subject: 'الرياضيات 1', meta: 'نظري', type: 'theory' },
+        { subject: 'فراغ', meta: '', type: 'off' }
+      ]
+    }
+  ];
+
+  // Initial default accounts and lectures
+  const defaultData = {
+    users: [
+      {
+        username: 'humam',
+        password: 'enas@112233',
+        role: 'admin',
+        name: 'همام علي',
+        phone: '',
+        email: '',
+        university: 'جامعة الصفوة',
+        department: 'هندسة تقنيات الأمن السيبراني',
+        stage: 'المرحلة الأولى',
+        shift: 'مسائي',
+        lastDevice: 'لم يسجل بعد',
+        lastLogin: '—',
+        adminNotes: '',
+        permissions: {
+          canUpload: true,
+          canEditSchedule: true,
+          canViewStudents: true
+        }
+      },
+      {
+        username: 'mustafa1',
+        password: '12345',
+        role: 'supervisor',
+        name: 'مصطفى (مشرف)',
+        phone: '',
+        email: '',
+        university: 'جامعة الصفوة',
+        department: 'هندسة تقنيات الأمن السيبراني',
+        stage: 'المرحلة الأولى',
+        shift: 'مسائي',
+        lastDevice: 'لم يسجل بعد',
+        lastLogin: '—',
+        adminNotes: '',
+        permissions: {
+          canUpload: true,
+          canEditSchedule: true,
+          canViewStudents: true
+        }
+      }
+    ],
+    schedule: JSON.parse(JSON.stringify(defaultSchedule)),
+    lectures: [
+      {
+        id: 1,
+        title: 'المحاضرة الأولى - مفاهيم الدوائر الكهربائية',
+        subject: 'أسس الهندسة الكهربائية',
+        stage: 'المرحلة الأولى',
+        shift: 'مسائي',
+        uploader: 'همام علي',
+        date: '2026-12-07',
+        fileName: 'Electrical_Lec1.pdf',
+        fileData: '',
+        driveUrl: ''
+      }
+    ]
+  };
+
+  // Load persisted data safely from localStorage
+  function loadDB() {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return JSON.parse(JSON.stringify(defaultData));
+    try {
+      const parsed = JSON.parse(raw);
+      if (!parsed.schedule || !Array.isArray(parsed.schedule)) {
+        parsed.schedule = JSON.parse(JSON.stringify(defaultSchedule));
+      }
+      if (!parsed.users || !parsed.users.some(u => u.username === 'humam')) {
+        parsed.users = JSON.parse(JSON.stringify(defaultData.users));
+      }
+      if (!parsed.users.some(u => u.username === 'mustafa1')) {
+        parsed.users.push(JSON.parse(JSON.stringify(defaultData.users[1])));
+      }
+      return parsed;
+    } catch {
+      return JSON.parse(JSON.stringify(defaultData));
+    }
+  }
+
+  let db = loadDB();
+  let currentUser = null;
+
+  function saveDB() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+    } catch (err) {
+      console.error('Failed to persist state to localStorage:', err);
+    }
+  }
+
+  function hasPerm(permKey) {
+    if (!currentUser) return false;
+    if (currentUser.role === 'admin') return true;
+    return Boolean(currentUser.permissions && currentUser.permissions[permKey]);
+  }
+
+  function roleLabel(role) {
+    if (role === 'admin') return 'مدير النظام';
+    if (role === 'supervisor') return 'مشرف';
+    return 'طالب';
+  }
+
+  // Authenticate user, log device & timestamp, and open workspace
+  function handleLogin() {
+    const u = document.getElementById('loginUser').value.trim();
+    const p = document.getElementById('loginPass').value.trim();
+    const found = db.users.find(x => x.username.toLowerCase() === u.toLowerCase() && x.password === p);
+    const msg = document.getElementById('loginMsg');
+
+    if (!found) {
+      msg.innerHTML = '<div class="alert alert-err">⚠️ تم رفض الوصول: اسم المستخدم أو كلمة المرور غير صحيحة</div>';
+      return;
+    }
+
+    found.lastDevice = detectDeviceInfo();
+    found.lastLogin = new Date().toLocaleString('ar-IQ');
+    saveDB();
+
+    currentUser = found;
+    msg.innerHTML = '';
+    document.getElementById('loginSection').classList.add('hidden');
+    document.getElementById('appSection').classList.remove('hidden');
+    document.getElementById('headerUserBar').classList.remove('hidden');
+    document.getElementById('welcomeUser').textContent = 'مرحباً، ' + currentUser.name;
+    document.getElementById('roleBadge').textContent = roleLabel(currentUser.role);
+
+    applyPermissionsUI();
+    renderSchedule();
+    loadProfileForm();
+    renderLectures();
+  }
+
+  function applyPermissionsUI() {
+    const isAdmin = currentUser.role === 'admin';
+    const canUpload = hasPerm('canUpload');
+    const canEditSchedule = hasPerm('canEditSchedule');
+    const canViewStudents = hasPerm('canViewStudents');
+
+    document.getElementById('adminTabBtn').classList.toggle('hidden', !isAdmin);
+    document.getElementById('studentsTabBtn').classList.toggle('hidden', !canViewStudents);
+    document.getElementById('uploadBox').classList.toggle('hidden', !canUpload);
+    document.getElementById('toggleScheduleEditBtn').classList.toggle('hidden', !canEditSchedule);
+
+    if (!canEditSchedule) {
+      document.getElementById('scheduleEditorBox').classList.add('hidden');
+    }
+
+    if (isAdmin) {
+      syncRolePermissionDefaults();
+      renderAdminUsers();
+    }
+
+    if (canViewStudents) {
+      renderStudentsLabList();
+    }
+  }
+
+  function logout() {
+    currentUser = null;
+    inspectedUsername = null;
+    document.getElementById('memberInspectorBox').classList.add('hidden');
+    document.getElementById('appSection').classList.add('hidden');
+    document.getElementById('headerUserBar').classList.add('hidden');
+    document.getElementById('loginSection').classList.remove('hidden');
+    document.getElementById('loginPass').value = '';
+  }
+
+  function switchTab(tabId, btn) {
+    ['scheduleTab', 'lecturesTab', 'cyberLabTab', 'profileTab', 'studentsTab', 'adminTab'].forEach(id => {
+      document.getElementById(id).classList.add('hidden');
+    });
+    document.getElementById(tabId).classList.remove('hidden');
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+  }
+
+  // Cybersecurity Lab: Password strength analyzer
+  function analyzeCyberPassword() {
+    const pwd = document.getElementById('cyberPassInput').value;
+    const out = document.getElementById('cyberPassResult');
+    if (!pwd) {
+      out.textContent = 'بانتظار الإدخال...';
+      out.style.color = '#38bdf8';
+      return;
+    }
+    let score = 0;
+    if (pwd.length >= 8) score++;
+    if (pwd.length >= 12) score++;
+    if (/[A-Z]/.test(pwd)) score++;
+    if (/[a-z]/.test(pwd)) score++;
+    if (/[0-9]/.test(pwd)) score++;
+    if (/[^A-Za-z0-9]/.test(pwd)) score++;
+
+    if (score <= 2) {
+      out.textContent = '❌ ضعيفة جداً — سهلة الاختراق بالتخمين السريع (Brute Force)';
+      out.style.color = '#f87171';
+    } else if (score <= 4) {
+      out.textContent = '⚠️ متوسطة — أضف رموزاً خاصة وحروفاً كبيرة لرفع الأمان';
+      out.style.color = '#fbbf24';
+    } else {
+      out.textContent = '🛡️ قوية وممتازة — مقاومة لهجمات القاموس والتخمين';
+      out.style.color = '#34d399';
+    }
+  }
+
+  // Cybersecurity Lab: SHA-256 generator via Web Crypto API
+  async function generateSha256() {
+    const txt = document.getElementById('cyberHashInput').value;
+    const out = document.getElementById('cyberHashResult');
+    if (!txt) {
+      out.textContent = 'SHA-256 Output...';
+      return;
+    }
+    try {
+      const encoder = new TextEncoder();
+      const data = encoder.encode(txt);
+      const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+      const hashArray = Array.from(new Uint8Array(hashBuffer));
+      const hashHex = hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+      out.textContent = hashHex;
+    } catch {
+      out.textContent = 'تعذر توليد بصمة SHA-256 في هذا السياق';
+    }
+  }
+
+  // Cybersecurity Lab: 8-bit binary converter
+  function convertToBinary() {
+    const txt = document.getElementById('cyberBinInput').value;
+    const out = document.getElementById('cyberBinResult');
+    if (!txt) {
+      out.textContent = '01000011 01111001 01100010 01100101 01110010';
+      return;
+    }
+    const bin = Array.from(txt).map(ch => ch.charCodeAt(0).toString(2).padStart(8, '0')).join(' ');
+    out.textContent = bin;
+  }
+
+  // Cybersecurity Lab: Base64 encode & decode
+  function encodeB64() {
+    const txt = document.getElementById('cyberB64Input').value;
+    const out = document.getElementById('cyberB64Result');
+    try {
+      out.textContent = btoa(unescape(encodeURIComponent(txt)));
+    } catch {
+      out.textContent = 'خطأ في ترميز النص';
+    }
+  }
+
+  function decodeB64() {
+    const txt = document.getElementById('cyberB64Input').value;
+    const out = document.getElementById('cyberB64Result');
+    try {
+      out.textContent = decodeURIComponent(escape(atob(txt)));
+    } catch {
+      out.textContent = 'النص المدخل ليس بصيغة Base64 صالحة';
+    }
+  }
+
+  // Render weekly schedule table and day selector
+  function renderSchedule() {
+    const tbody = document.getElementById('scheduleBody');
+    const daySelect = document.getElementById('editSchedDay');
+    daySelect.innerHTML = db.schedule.map((row, idx) => `<option value="${idx}">${row.day}</option>`).join('');
+
+    tbody.innerHTML = db.schedule.map(row => {
+      const cells = row.slots.map(s => {
+        const cls = s.type === 'lab' ? 'slot-lab' : s.type === 'theory' ? 'slot-theory' : 'slot-off';
+        const sub = s.meta ? `<small>${s.meta}</small>` : '';
+        return `<td><div class="slot ${cls}">${s.subject}${sub}</div></td>`;
+      }).join('');
+      return `<tr><td class="day-col">${row.day}</td>${cells}</tr>`;
+    }).join('');
+  }
+
+  function toggleScheduleEditor() {
+    if (!hasPerm('canEditSchedule')) return;
+    document.getElementById('scheduleEditorBox').classList.toggle('hidden');
+  }
+
+  function saveScheduleCell() {
+    if (!hasPerm('canEditSchedule')) return;
+    const dayIdx = parseInt(document.getElementById('editSchedDay').value, 10);
+    const slotIdx = parseInt(document.getElementById('editSchedSlot').value, 10);
+    const type = document.getElementById('editSchedType').value;
+    const subject = document.getElementById('editSchedSubject').value.trim();
+    const msg = document.getElementById('schedEditMsg');
+
+    if (!subject) {
+      msg.innerHTML = '<div class="alert alert-err">يرجى كتابة اسم المادة أو حالة الفترة</div>';
+      return;
+    }
+
+    const meta = type === 'theory' ? 'نظري' : type === 'lab' ? 'عملي' : '';
+    db.schedule[dayIdx].slots[slotIdx] = { subject, meta, type };
+    saveDB();
+    renderSchedule();
+    document.getElementById('editSchedSubject').value = '';
+    msg.innerHTML = '<div class="alert alert-ok">✅ تم تحديث الجدول الدراسي بنجاح</div>';
+  }
+
+  function resetScheduleDefault() {
+    if (!hasPerm('canEditSchedule')) return;
+    db.schedule = JSON.parse(JSON.stringify(defaultSchedule));
+    saveDB();
+    renderSchedule();
+    document.getElementById('schedEditMsg').innerHTML = '<div class="alert alert-info">تمت استعادة الجدول الدراسي الافتراضي</div>';
+  }
+
+  // Copy formatted schedule text with clipboard fallback
+  function copyScheduleText() {
+    const times = ['13:30 - 15:00', '15:30 - 16:30', '17:30 - 19:30'];
+    const daysBlock = db.schedule.map(row => {
+      const lines = row.slots.map((s, i) => {
+        const tag = s.meta ? ` (${s.meta})` : '';
+        return `  - ${times[i]}: ${s.subject}${tag}`;
+      }).join('\n');
+      return `• ${row.day}:\n${lines}`;
+    }).join('\n\n');
+
+    const text = `الجدول الدراسي الأسبوعي - جامعة الصفوة
+الكلية التقنية الهندسية / قسم هندسة تقنيات الأمن السيبراني
+المرحلة الأولى - الدراسة المسائية:
+
+${daysBlock}
+
+ملاحظة: جميع قاعات النظري في البناية القديمة – الطابق الثالث.`;
+
+    const showCopied = () => {
+      const st = document.getElementById('copyStatus');
+      st.textContent = '✅ تم نسخ الجدول!';
+      setTimeout(() => { st.textContent = ''; }, 3500);
+    };
+
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(showCopied).catch(() => fallbackCopy(text, showCopied));
+    } else {
+      fallbackCopy(text, showCopied);
+    }
+  }
+
+  function fallbackCopy(text, done) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    if (done) done();
+  }
+
+  function loadProfileForm() {
+    document.getElementById('profName').value = currentUser.name || '';
+    document.getElementById('profPhone').value = currentUser.phone || '';
+    document.getElementById('profEmail').value = currentUser.email || '';
+    document.getElementById('profUni').value = currentUser.university || 'جامعة الصفوة';
+    document.getElementById('profDept').value = currentUser.department || 'هندسة تقنيات الأمن السيبراني';
+    document.getElementById('profStage').value = currentUser.stage || 'المرحلة الأولى';
+    document.getElementById('profShift').value = currentUser.shift || 'مسائي';
+  }
+
+  function saveProfile() {
+    currentUser.name = document.getElementById('profName').value.trim() || currentUser.name;
+    currentUser.phone = document.getElementById('profPhone').value.trim();
+    currentUser.email = document.getElementById('profEmail').value.trim();
+    currentUser.university = document.getElementById('profUni').value.trim();
+    currentUser.department = document.getElementById('profDept').value.trim();
+    currentUser.stage = document.getElementById('profStage').value;
+    currentUser.shift = document.getElementById('profShift').value;
+
+    const idx = db.users.findIndex(x => x.username === currentUser.username);
+    if (idx > -1) db.users[idx] = currentUser;
+    saveDB();
+    document.getElementById('welcomeUser').textContent = 'مرحباً، ' + currentUser.name;
+    if (hasPerm('canViewStudents')) renderStudentsLabList();
+    if (currentUser.role === 'admin') renderAdminUsers();
+    document.getElementById('profMsg').innerHTML = '<div class="alert alert-ok">✅ تم حفظ بيانات الملف الشخصي بنجاح</div>';
+  }
+
+  // Publish lecture with optional Google Drive link, file download, or camera image
+  function uploadLecture() {
+    if (!hasPerm('canUpload')) return;
+    const title = document.getElementById('lecTitle').value.trim();
+    const subject = document.getElementById('lecSubject').value;
+    const stage = document.getElementById('lecStage').value;
+    const shift = document.getElementById('lecShift').value;
+    const driveUrl = document.getElementById('lecDriveUrl').value.trim();
+    const fileInput = document.getElementById('lecFile');
+    const camInput = document.getElementById('lecCamera');
+    const msg = document.getElementById('uploadMsg');
+
+    if (!title) {
+      msg.innerHTML = '<div class="alert alert-err">يرجى كتابة عنوان المحاضرة أو الصورة</div>';
+      return;
+    }
+
+    const chosenFile = camInput.files[0] || fileInput.files[0];
+
+    const finalizeLecture = (fileName, fileData, isImage) => {
+      db.lectures.unshift({
+        id: Date.now(),
+        title,
+        subject,
+        stage,
+        shift,
+        uploader: currentUser.name,
+        date: new Date().toISOString().slice(0, 10),
+        fileName: fileName || (driveUrl ? 'رابط Google Drive' : 'منشور نصي'),
+        fileData: fileData || '',
+        isImage: Boolean(isImage),
+        driveUrl: driveUrl || ''
+      });
+      saveDB();
+      document.getElementById('lecTitle').value = '';
+      document.getElementById('lecDriveUrl').value = '';
+      fileInput.value = '';
+      camInput.value = '';
+      msg.innerHTML = '<div class="alert alert-ok">✅ تم نشر المحاضرة بنجاح</div>';
+      renderLectures();
+    };
+
+    if (chosenFile) {
+      const isImg = chosenFile.type && chosenFile.type.startsWith('image/');
+      const reader = new FileReader();
+      reader.onload = e => finalizeLecture(chosenFile.name, e.target.result, isImg);
+      reader.readAsDataURL(chosenFile);
+    } else {
+      finalizeLecture(driveUrl ? 'رابط Google Drive' : 'بدون ملف مرفق', '', false);
+    }
+  }
+
+  function deleteLecture(id) {
+    if (!hasPerm('canUpload')) return;
+    db.lectures = db.lectures.filter(l => l.id !== id);
+    saveDB();
+    renderLectures();
+  }
+
+  function renderLectures() {
+    const q = (document.getElementById('searchLec').value || '').toLowerCase();
+    const list = document.getElementById('lecturesList');
+    const filtered = db.lectures.filter(l =>
+      l.title.toLowerCase().includes(q) || l.subject.toLowerCase().includes(q)
+    );
+
+    if (!filtered.length) {
+      list.innerHTML = '<p style="color:var(--muted);">لا توجد محاضرات مطابقة حالياً.</p>';
+      return;
+    }
+
+    const canManage = hasPerm('canUpload');
+
+    list.innerHTML = filtered.map(l => `
+      <div class="lecture-item">
+        <div>
+          <span class="tag">${l.subject}</span>
+          <span class="tag">${l.stage} - ${l.shift}</span>
+          <h4 style="margin:8px 0 4px;">${l.title}</h4>
+          <small style="color:var(--muted);">بواسطة: ${l.uploader} | ${l.date}</small>
+          ${l.isImage && l.fileData ? `<img class="preview-img" src="${l.fileData}" alt="${l.title}" />` : ''}
+        </div>
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px;">
+          <span style="font-size:0.8rem; color:#334155;">📎 ${l.fileName}</span>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            ${l.driveUrl ? `<a class="btn btn-drive btn-sm" href="${l.driveUrl}" target="_blank" rel="noopener noreferrer">📁 فتح في Google Drive</a>` : ''}
+            ${l.fileData ? `<a class="btn btn-primary btn-sm" href="${l.fileData}" download="${l.fileName}">تحميل</a>` : ''}
+            ${canManage ? `<button class="btn btn-danger btn-sm" onclick="deleteLecture(${l.id})">حذف</button>` : ''}
+          </div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  // Render sanitized student/supervisor list without credentials
+  function renderStudentsLabList() {
+    const tbody = document.getElementById('studentsLabBody');
+    const members = db.users.filter(u => u.role !== 'admin');
+
+    if (!members.length) {
+      tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding:14px; color:var(--muted);">لا توجد حسابات طلاب أو مشرفين مسجلة بعد.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = members.map(u => `
+      <tr>
+        <td style="padding:10px; background:#f8fafc; border-radius:9px; font-weight:700;">${u.name}</td>
+        <td style="padding:10px; background:#f8fafc; border-radius:9px;">${roleLabel(u.role)}</td>
+        <td style="padding:10px; background:#f8fafc; border-radius:9px;">${u.stage || 'المرحلة الأولى'}</td>
+        <td style="padding:10px; background:#f8fafc; border-radius:9px;">${u.shift || 'مسائي'}</td>
+        <td style="padding:10px; background:#f8fafc; border-radius:9px;">${u.phone || '—'}</td>
+      </tr>
+    `).join('');
+  }
+
+  function syncRolePermissionDefaults() {
+    const role = document.getElementById('newUserRole').value;
+    const isSup = role === 'supervisor';
+    document.getElementById('permUpload').checked = isSup;
+    document.getElementById('permEditSchedule').checked = isSup;
+    document.getElementById('permViewStudents').checked = isSup;
+  }
+
+  function createAccountManual() {
+    if (!currentUser || currentUser.role !== 'admin') return;
+    const username = document.getElementById('newUserName').value.trim();
+    const password = document.getElementById('newUserPass').value.trim();
+    const name = document.getElementById('newFullName').value.trim() || username;
+    const role = document.getElementById('newUserRole').value;
+    const stage = document.getElementById('newUserStage').value;
+    const shift = document.getElementById('newUserShift').value;
+    const canUpload = document.getElementById('permUpload').checked;
+    const canEditSchedule = document.getElementById('permEditSchedule').checked;
+    const canViewStudents = document.getElementById('permViewStudents').checked;
+    const msg = document.getElementById('adminCreateMsg');
+
+    if (!username || !password) {
+      msg.innerHTML = '<div class="alert alert-err">يرجى إدخال اسم المستخدم وكلمة المرور يدوياً</div>';
+      return;
+    }
+
+    if (db.users.some(x => x.username.toLowerCase() === username.toLowerCase())) {
+      msg.innerHTML = '<div class="alert alert-err">اسم المستخدم موجود مسبقاً</div>';
+      return;
+    }
+
+    db.users.push({
+      username,
+      password,
+      role,
+      name,
+      phone: '',
+      email: '',
+      university: 'جامعة الصفوة',
+      department: 'هندسة تقنيات الأمن السيبراني',
+      stage,
+      shift,
+      lastDevice: 'لم يسجل بعد',
+      lastLogin: '—',
+      permissions: {
+        canUpload,
+        canEditSchedule,
+        canViewStudents
+      }
+    });
+
+    saveDB();
+    renderAdminUsers();
+    renderStudentsLabList();
+    document.getElementById('newUserName').value = '';
+    document.getElementById('newUserPass').value = '';
+    document.getElementById('newFullName').value = '';
+    msg.innerHTML = `<div class="alert alert-ok">✅ تم إنشاء الحساب بنجاح — اليوزر: <b>${username}</b> | الباسوورد: <b>${password}</b></div>`;
+  }
+
+  function openMemberInspector(username) {
+    if (!currentUser || currentUser.role !== 'admin') return;
+    const u = db.users.find(x => x.username === username);
+    if (!u) return;
+
+    inspectedUsername = u.username;
+    document.getElementById('inspTargetTitle').textContent = `${u.name} (${u.username})`;
+    document.getElementById('inspDeviceInfo').textContent = u.lastDevice || 'لم يسجل بعد';
+    document.getElementById('inspLastLogin').textContent = u.lastLogin || '—';
+    document.getElementById('inspName').value = u.name || '';
+    document.getElementById('inspPhone').value = u.phone || '';
+    document.getElementById('inspEmail').value = u.email || '';
+    document.getElementById('inspPassword').value = u.password || '';
+    document.getElementById('inspStage').value = u.stage || 'المرحلة الأولى';
+    document.getElementById('inspShift').value = u.shift || 'مسائي';
+    document.getElementById('inspAdminNotes').value = u.adminNotes || '';
+    document.getElementById('inspMsg').innerHTML = '';
+    document.getElementById('memberInspectorBox').classList.remove('hidden');
+    document.getElementById('memberInspectorBox').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  function closeMemberInspector() {
+    inspectedUsername = null;
+    document.getElementById('memberInspectorBox').classList.add('hidden');
+  }
+
+  function saveInspectedMemberProfile() {
+    if (!currentUser || currentUser.role !== 'admin' || !inspectedUsername) return;
+    const u = db.users.find(x => x.username === inspectedUsername);
+    if (!u) return;
+
+    const newPwd = document.getElementById('inspPassword').value.trim();
+    if (!newPwd) {
+      document.getElementById('inspMsg').innerHTML = '<div class="alert alert-err">لا يمكن ترك كلمة المرور فارغة</div>';
+      return;
+    }
+
+    u.name = document.getElementById('inspName').value.trim() || u.name;
+    u.phone = document.getElementById('inspPhone').value.trim();
+    u.email = document.getElementById('inspEmail').value.trim();
+    u.password = newPwd;
+    u.stage = document.getElementById('inspStage').value;
+    u.shift = document.getElementById('inspShift').value;
+    u.adminNotes = document.getElementById('inspAdminNotes').value.trim();
+
+    if (currentUser.username === u.username) {
+      currentUser = u;
+      document.getElementById('welcomeUser').textContent = 'مرحباً، ' + currentUser.name;
+    }
+
+    saveDB();
+    renderAdminUsers();
+    renderStudentsLabList();
+    document.getElementById('inspMsg').innerHTML = '<div class="alert alert-ok">✅ تم تحديث الملف الشخصي للعضو بنجاح</div>';
+  }
+
+  function toggleUserPerm(username, permKey) {
+    if (!currentUser || currentUser.role !== 'admin') return;
+    const u = db.users.find(x => x.username === username);
+    if (!u || u.role === 'admin') return;
+    u.permissions = u.permissions || { canUpload: false, canEditSchedule: false, canViewStudents: false };
+    u.permissions[permKey] = !u.permissions[permKey];
+    saveDB();
+    renderAdminUsers();
+    renderStudentsLabList();
+  }
+
+  function deleteUser(username) {
+    if (!currentUser || currentUser.role !== 'admin' || username === 'humam') return;
+    db.users = db.users.filter(x => x.username !== username);
+    if (inspectedUsername === username) closeMemberInspector();
+    saveDB();
+    renderAdminUsers();
+    renderStudentsLabList();
+  }
+
+  function renderAdminUsers() {
+    const tbody = document.getElementById('adminUsersBody');
+    tbody.innerHTML = db.users.map(u => {
+      const p = u.permissions || {};
+      const isMainAdmin = u.username === 'humam';
+      return `
+        <tr>
+          <td style="padding:9px; background:#f8fafc; border-radius:9px; font-weight:700;">${u.username}</td>
+          <td style="padding:9px; background:#f8fafc; border-radius:9px; font-family:monospace;">${u.password}</td>
+          <td style="padding:9px; background:#f8fafc; border-radius:9px;">${u.name}</td>
+          <td style="padding:9px; background:#f8fafc; border-radius:9px;">${roleLabel(u.role)}</td>
+          <td style="padding:9px; background:#f8fafc; border-radius:9px;">
+            <span class="device-badge">${u.lastDevice || 'لم يسجل بعد'}</span>
+          </td>
+          <td style="padding:9px; background:#f8fafc; border-radius:9px;">
+            ${isMainAdmin ? '✅ دائماً' : `<button class="btn btn-outline btn-sm" onclick="toggleUserPerm('${u.username}','canUpload')">${p.canUpload ? '✅ مفعل' : '❌ معطل'}</button>`}
+          </td>
+          <td style="padding:9px; background:#f8fafc; border-radius:9px;">
+            ${isMainAdmin ? '✅ دائماً' : `<button class="btn btn-outline btn-sm" onclick="toggleUserPerm('${u.username}','canEditSchedule')">${p.canEditSchedule ? '✅ مفعل' : '❌ معطل'}</button>`}
+          </td>
+          <td style="padding:9px; background:#f8fafc; border-radius:9px;">
+            ${isMainAdmin ? '✅ دائماً' : `<button class="btn btn-outline btn-sm" onclick="toggleUserPerm('${u.username}','canViewStudents')">${p.canViewStudents ? '✅ مفعل' : '❌ معطل'}</button>`}
+          </td>
+          <td style="padding:9px; background:#f8fafc; border-radius:9px;">
+            <button class="btn btn-cyber btn-sm" onclick="openMemberInspector('${u.username}')">📂 فتح الملف</button>
+          </td>
+          <td style="padding:9px; background:#f8fafc; border-radius:9px;">
+            ${isMainAdmin ? '—' : `<button class="btn btn-danger btn-sm" onclick="deleteUser('${u.username}')">حذف</button>`}
+          </td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  // Three.js interactive 3D wireframe globe, rings, and particle nodes
+  (function init3DCyberScene() {
+    const canvas = document.getElementById('bg-canvas');
+    if (!canvas || typeof THREE === 'undefined') return;
+
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 100);
+    camera.position.z = 8.5;
+
+    const ambient = new THREE.AmbientLight(0xffffff, 0.65);
+    scene.add(ambient);
+
+    const cyanLight = new THREE.PointLight(0x00f5d4, 2.4, 32);
+    cyanLight.position.set(5, 5, 6);
+    scene.add(cyanLight);
+
+    const crimsonLight = new THREE.PointLight(0xe11d48, 2.0, 32);
+    crimsonLight.position.set(-5, -4, 6);
+    scene.add(crimsonLight);
+
+    const globeGeo = new THREE.IcosahedronGeometry(2.1, 2);
+    const globeMat = new THREE.MeshStandardMaterial({
+      color: 0x00f5d4,
+      wireframe: true,
+      transparent: true,
+      opacity: 0.28
+    });
+    const globeMesh = new THREE.Mesh(globeGeo, globeMat);
+    scene.add(globeMesh);
+
+    const innerGeo = new THREE.OctahedronGeometry(1.15, 0);
+    const innerMat = new THREE.MeshStandardMaterial({
+      color: 0xd4a342,
+      wireframe: true,
+      transparent: true,
+      opacity: 0.45
+    });
+    const innerMesh = new THREE.Mesh(innerGeo, innerMat);
+    scene.add(innerMesh);
+
+    const ring1Geo = new THREE.TorusGeometry(3.0, 0.03, 16, 100);
+    const ring1Mat = new THREE.MeshStandardMaterial({
+      color: 0x00f5d4,
+      emissive: 0x0284c7,
+      transparent: true,
+      opacity: 0.5
+    });
+    const ring1 = new THREE.Mesh(ring1Geo, ring1Mat);
+    ring1.rotation.x = Math.PI / 3;
+    scene.add(ring1);
+
+    const ring2Geo = new THREE.TorusGeometry(3.4, 0.025, 16, 100);
+    const ring2Mat = new THREE.MeshStandardMaterial({
+      color: 0xd4a342,
+      emissive: 0x8c152b,
+      transparent: true,
+      opacity: 0.4
+    });
+    const ring2 = new THREE.Mesh(ring2Geo, ring2Mat);
+    ring2.rotation.y = Math.PI / 3;
+    scene.add(ring2);
+
+    const nodeCount = 420;
+    const positions = new Float32Array(nodeCount * 3);
+    for (let i = 0; i < nodeCount * 3; i++) {
+      positions[i] = (Math.random() - 0.5) * 26;
+    }
+    const nodesGeo = new THREE.BufferGeometry();
+    nodesGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+    const nodesMat = new THREE.PointsMaterial({
+      color: 0x00f5d4,
+      size: 0.075,
+      transparent: true,
+      opacity: 0.8
+    });
+    const nodes = new THREE.Points(nodesGeo, nodesMat);
+    scene.add(nodes);
+
+    let targetX = 0;
+    let targetY = 0;
+    window.addEventListener('pointermove', e => {
+      targetX = (e.clientX / window.innerWidth - 0.5) * 1.5;
+      targetY = -(e.clientY / window.innerHeight - 0.5) * 1.5;
+    });
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    function animate() {
+      requestAnimationFrame(animate);
+      globeMesh.rotation.y += 0.0035;
+      globeMesh.rotation.x += 0.0015;
+      innerMesh.rotation.y -= 0.006;
+      innerMesh.rotation.z += 0.004;
+      ring1.rotation.z -= 0.003;
+      ring2.rotation.x += 0.0025;
+      nodes.rotation.y += 0.0007;
+
+      camera.position.x += (targetX - camera.position.x) * 0.04;
+      camera.position.y += (targetY - camera.position.y) * 0.04;
+      camera.lookAt(scene.position);
+
+      renderer.render(scene, camera);
+    }
+    animate();
+  })();
+</script>
+</body>
+</html>
